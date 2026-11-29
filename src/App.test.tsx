@@ -71,3 +71,13 @@ it('설정 파일이 없어도 기본값과 기본 목록으로 동작한다', a
   expect(container.querySelector('textarea')).toBeTruthy()
   await waitFor(() => expect(screen.getByText(`${csv.trim().split('\n').length - 1}개`)).toBeTruthy())
 })
+
+it('링크만 붙여 넣으면 본문을 붙여 넣으라고 안내한다', async () => {
+  const { container } = render(<App />)
+  await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
+  fireEvent.click(screen.getByRole('button', { name: '초기화' }))
+  fireEvent.change(container.querySelector('textarea')!, { target: { value: 'https://news.example.com/a/1' } })
+  fireEvent.click(screen.getByRole('button', { name: '검사하기' }))
+  expect(container.querySelector('.st')!.textContent).toMatch(/본문을 복사해 붙여 넣어/)
+  expect(container.querySelector('textarea')).toBeTruthy()
+})

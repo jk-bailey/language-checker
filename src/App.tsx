@@ -8,6 +8,7 @@ import { mergeLists } from './lib/lists'
 import { buildMatcher, findAll, normalize } from './lib/matcher'
 import { parseTable } from './lib/parseTable'
 import { replaceRanges } from './lib/particle'
+import { looksLikeUrlOnly, URL_NOTICE } from './lib/url'
 import { loadMyList, loadPrefs, saveMyList, savePrefs, type Prefs } from './lib/storage'
 import type { Term } from './lib/types'
 
@@ -65,7 +66,11 @@ export default function App() {
   const sameCount = hit ? hits.filter((h) => normalize(h.term.target) === normalize(hit.term.target)).length : 0
   const kinds = new Set(hits.map((h) => normalize(h.term.target))).size
 
-  const check = () => { setChecked(true); setSelected(-1); setNotice('') }
+  const urlOnly = looksLikeUrlOnly(text)
+  const check = () => {
+    if (looksLikeUrlOnly(text)) return setNotice(URL_NOTICE)
+    setChecked(true); setSelected(-1); setNotice('')
+  }
   const edit = () => { setChecked(false); setSelected(-1); setNotice(''); setTimeout(() => srcRef.current?.focus()) }
   const pick = (i: number, scroll = false) => { setSelected(i); setScrollTo(scroll ? i : null) }
 
@@ -91,6 +96,7 @@ export default function App() {
   if (notice) status = notice
   else if (!terms.length) status = loadError ? '기본 순화어 목록을 불러오지 못했습니다. 아래에서 내 목록을 추가하세요' : ready ? '켜진 순화어 목록이 없습니다. 아래 목록에서 켜거나 추가하세요' : '순화어 목록을 불러오는 중입니다'
   else if (checked) status = hits.length ? <>순화 대상 <strong>{hits.length}건</strong> ({kinds}개 표현)</> : '순화 대상 표현이 없습니다'
+  else if (urlOnly) status = URL_NOTICE
   else if (text) status = '글을 고친 뒤 검사하세요'
 
   return (

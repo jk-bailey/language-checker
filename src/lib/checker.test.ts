@@ -40,3 +40,14 @@ describe('조사 맞추기', () => {
     expect(replaceRanges(t, findAll(t, m), '기반 시설')).toBe('기반 시설을 늘리고 기반 시설이 낡았다')
   })
 })
+
+import { looksLikeUrlOnly } from './url'
+describe('링크만 붙여 넣었을 때', () => {
+  it.each([
+    ['https://news.example.com/article/123', true],
+    ['  www.example.go.kr/board?id=1\n', true],
+    ['보도자료 https://a.kr/1', true],
+    ['시는 로드맵을 발표했다. 자세한 내용은 https://a.kr/1 에서 확인할 수 있다.', false],
+    ['로드맵을 발표했다', false],
+  ])('%s → %s', (t, e) => expect(looksLikeUrlOnly(t)).toBe(e))
+})
