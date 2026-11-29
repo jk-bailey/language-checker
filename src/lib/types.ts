@@ -5,6 +5,7 @@ export interface Term {
   /** 유형 */ kind: string
   /** 출처 */ source: string
   /** 설명 */ note: string
+  /** 어느 목록에서 왔는지 (화면 표시용) */ list?: string
 }
 
 /** 본문에서 찾은 위치 */

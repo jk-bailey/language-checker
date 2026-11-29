@@ -35,6 +35,7 @@ export function DetailPanel({ hit, text, sameCount, onReplace }: Props) {
       <dl>
         <dt>유형</dt><dd>{term.kind || '-'}</dd>
         <dt>출처</dt><dd>{term.source || '-'}</dd>
+        {term.list && (<><dt>목록</dt><dd>{term.list}</dd></>)}
         {term.note && (<><dt>설명</dt><dd>{term.note}</dd></>)}
       </dl>
     </div>

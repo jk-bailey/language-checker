@@ -1,37 +1,64 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { DataPanel } from './components/DataPanel'
 import { DetailPanel } from './components/DetailPanel'
 import { HighlightedText } from './components/HighlightedText'
+import { ListPanel } from './components/ListPanel'
 import { TermList } from './components/TermList'
+import { DEFAULT_CONFIG, mergeConfig, splitAccent, type SiteConfig } from './lib/config'
+import { mergeLists } from './lib/lists'
 import { buildMatcher, findAll, normalize } from './lib/matcher'
 import { parseTable } from './lib/parseTable'
 import { replaceRanges } from './lib/particle'
-import { loadOverride, saveOverride } from './lib/storage'
-import { SAMPLE_TEXT } from './sample'
+import { loadMyList, loadPrefs, saveMyList, savePrefs, type Prefs } from './lib/storage'
+import type { Term } from './lib/types'
 
-/** 기관 순화어 목록. 이 파일만 바꾸면 모든 사용자에게 반영된다. */
-const DATA_URL = `${import.meta.env.BASE_URL}sunhwa.csv`
+const BASE = import.meta.env.BASE_URL
 
 export default function App() {
-  const [defaultData, setDefaultData] = useState('')
-  const [dataText, setDataText] = useState('')
+  const [config, setConfig] = useState<SiteConfig | null>(null)
+  const [defaultTerms, setDefaultTerms] = useState<Term[]>([])
   const [loadError, setLoadError] = useState(false)
-  const [text, setText] = useState(SAMPLE_TEXT)
-  const [checked, setChecked] = useState(true)
+  const [ready, setReady] = useState(false)
+  const [mine, setMine] = useState<Term[]>(loadMyList)
+  const [prefs, setPrefs] = useState<Prefs>(loadPrefs)
+  const [text, setText] = useState('')
+  const [checked, setChecked] = useState(false)
   const [selected, setSelected] = useState(-1)
   const [scrollTo, setScrollTo] = useState<number | null>(null)
   const [undo, setUndo] = useState<string[]>([])
   const [notice, setNotice] = useState('')
   const srcRef = useRef<HTMLTextAreaElement>(null)
 
+  // 사이트 설정 → 기본 목록 순서로 불러온다. 설정 파일이 없어도 기본값으로 동작한다.
   useEffect(() => {
-    fetch(DATA_URL)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text() })
-      .then((t) => { setDefaultData(t); setDataText(loadOverride() ?? t) })
-      .catch(() => { setLoadError(true); setDataText(loadOverride() ?? '') })
+    let alive = true
+    fetch(`${BASE}config.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+      .then(async (raw) => {
+        const c = mergeConfig(raw)
+        if (!alive) return
+        setConfig(c)
+        setText(c.sampleText)
+        setChecked(!!c.sampleText)
+        document.title = c.title
+        if (!c.defaultList) return setReady(true)
+        const name = c.defaultList.name
+        try {
+          const r = await fetch(`${BASE}${c.defaultList.file}`)
+          if (!r.ok) throw new Error(String(r.status))
+          const t = parseTable(await r.text()).map((x) => ({ ...x, list: name }))
+          if (alive) setDefaultTerms(t)
+        } catch { if (alive) setLoadError(true) }
+        if (alive) setReady(true)
+      })
+    return () => { alive = false }
   }, [])
 
-  const terms = useMemo(() => parseTable(dataText), [dataText])
+  const cfg = config ?? DEFAULT_CONFIG
+  const updateMine = (t: Term[]) => { setMine(t); saveMyList(t); setSelected(-1) }
+  const updatePrefs = (p: Prefs) => { setPrefs(p); savePrefs(p); setSelected(-1) }
+  const terms = useMemo(() => mergeLists(
+    prefs.useDefault ? defaultTerms : [],
+    prefs.useMine ? mine.map((t) => ({ ...t, list: '내 목록' })) : [],
+  ), [defaultTerms, mine, prefs])
   const matcher = useMemo(() => buildMatcher(terms), [terms])
   const hits = useMemo(() => (checked ? findAll(text, matcher) : []), [checked, text, matcher])
   const hit = hits[selected] ?? null
@@ -62,15 +89,15 @@ export default function App() {
 
   let status: JSX.Element | string = '글을 붙여 넣으세요'
   if (notice) status = notice
-  else if (loadError && !terms.length) status = '순화어 목록을 불러오지 못했습니다'
+  else if (!terms.length) status = loadError ? '기본 순화어 목록을 불러오지 못했습니다. 아래에서 내 목록을 추가하세요' : ready ? '켜진 순화어 목록이 없습니다. 아래 목록에서 켜거나 추가하세요' : '순화어 목록을 불러오는 중입니다'
   else if (checked) status = hits.length ? <>순화 대상 <strong>{hits.length}건</strong> ({kinds}개 표현)</> : '순화 대상 표현이 없습니다'
   else if (text) status = '글을 고친 뒤 검사하세요'
 
   return (
     <>
       <header><div className="hd">
-        <h1>보도자료 <b>순화어</b> 점검</h1>
-        <p className="sub">글을 붙여 넣고 검사하면 순화 대상 표현에 밑줄이 그어집니다. 밑줄을 누르면 권장 표현이 나옵니다.</p>
+        <h1>{splitAccent(cfg.heading).map(([t, b], i) => (b ? <b key={i}>{t}</b> : t))}</h1>
+        <p className="sub">{cfg.subtitle}</p>
       </div></header>
       <main>
         <section className="sheet" aria-label="원고">
@@ -85,18 +112,17 @@ export default function App() {
           {checked
             ? <HighlightedText text={text} hits={hits} selected={selected} scrollTo={scrollTo} onSelect={(i) => pick(i)} />
             : <textarea ref={srcRef} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
-                placeholder="보도자료 본문을 여기에 붙여 넣으세요."
+                placeholder="점검할 글을 여기에 붙여 넣으세요."
                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) check() }} />}
         </section>
         <aside>
           <DetailPanel key={selected} hit={hit} text={text} sameCount={sameCount} onReplace={replace} />
           <TermList hits={checked ? hits : null} onPick={(i) => pick(i, true)} />
         </aside>
-        <DataPanel count={terms.length} current={dataText}
-          onApply={(t) => { setDataText(t); saveOverride(t); setSelected(-1) }}
-          onDefault={() => { saveOverride(null); setDataText(defaultData); setSelected(-1) }} />
-        <p className="note">기본 목록은 시연용 예시 자료입니다. 실제 운영 시 기관 제공 순화어 목록으로 바꿔 사용합니다.</p>
+        <ListPanel defaultName={cfg.defaultList && !loadError ? cfg.defaultList.name : null} defaultTerms={defaultTerms}
+          defaultNote={cfg.defaultList?.note ?? ''} mine={mine} prefs={prefs} onPrefs={updatePrefs} onMine={updateMine} />
       </main>
+      <footer>© 2026 JK · MIT License</footer>
     </>
   )
 }
