@@ -12,7 +12,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   title: '순화어 점검기',
   heading: '우리말 <순화어> 점검',
   subtitle: '글을 붙여 넣고 검사하면 다듬을 표현에 밑줄이 그어집니다. 밑줄을 누르면 권장 표현이 나옵니다.',
-  defaultList: { name: '기본 목록', file: 'sunhwa.csv', note: '' },
+  defaultList: { name: '공공기관 순화어', file: 'sunhwa.csv', note: '' },
   sampleText: '',
 }
 
@@ -21,7 +21,7 @@ export function mergeConfig(raw: unknown): SiteConfig {
   const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d)
   const dl = r.defaultList === null ? null
     : r.defaultList && typeof r.defaultList === 'object'
-      ? { name: str(r.defaultList.name, '기본 목록'), file: str(r.defaultList.file, 'sunhwa.csv'), note: str(r.defaultList.note, '') }
+      ? { name: str(r.defaultList.name, '공공기관 순화어'), file: str(r.defaultList.file, 'sunhwa.csv'), note: str(r.defaultList.note, '') }
       : DEFAULT_CONFIG.defaultList
   return {
     title: str(r.title, DEFAULT_CONFIG.title),

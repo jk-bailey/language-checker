@@ -18,3 +18,7 @@ export const loadMyList = (): Term[] => {
 export const saveMyList = (t: Term[]) => set(LIST, t)
 export const loadPrefs = (): Prefs => ({ useDefault: true, useMine: true, ...get<Partial<Prefs>>(PREFS, {}) })
 export const savePrefs = (p: Prefs) => set(PREFS, p)
+
+const VISITED = 'sunhwa-visited'
+export const isFirstVisit = () => !get<boolean>(VISITED, false)
+export const markVisited = () => set(VISITED, true)

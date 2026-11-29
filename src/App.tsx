@@ -9,7 +9,7 @@ import { buildMatcher, findAll, normalize } from './lib/matcher'
 import { parseTable } from './lib/parseTable'
 import { replaceRanges } from './lib/particle'
 import { looksLikeUrlOnly, URL_NOTICE } from './lib/url'
-import { loadMyList, loadPrefs, saveMyList, savePrefs, type Prefs } from './lib/storage'
+import { isFirstVisit, markVisited, loadMyList, loadPrefs, saveMyList, savePrefs, type Prefs } from './lib/storage'
 import type { Term } from './lib/types'
 
 const BASE = import.meta.env.BASE_URL
@@ -37,8 +37,9 @@ export default function App() {
         const c = mergeConfig(raw)
         if (!alive) return
         setConfig(c)
-        setText(c.sampleText)
-        setChecked(!!c.sampleText)
+        // 예시 글은 처음 방문했을 때만 보여 준다
+        if (c.sampleText && isFirstVisit()) { setText(c.sampleText); setChecked(true) }
+        markVisited()
         document.title = c.title
         if (!c.defaultList) return setReady(true)
         const name = c.defaultList.name
@@ -58,7 +59,7 @@ export default function App() {
   const updatePrefs = (p: Prefs) => { setPrefs(p); savePrefs(p); setSelected(-1) }
   const terms = useMemo(() => mergeLists(
     prefs.useDefault ? defaultTerms : [],
-    prefs.useMine ? mine.map((t) => ({ ...t, list: '내 목록' })) : [],
+    prefs.useMine ? mine.map((t) => ({ ...t, list: '내가 추가한 단어' })) : [],
   ), [defaultTerms, mine, prefs])
   const matcher = useMemo(() => buildMatcher(terms), [terms])
   const hits = useMemo(() => (checked ? findAll(text, matcher) : []), [checked, text, matcher])
@@ -94,7 +95,7 @@ export default function App() {
 
   let status: JSX.Element | string = '글을 붙여 넣으세요'
   if (notice) status = notice
-  else if (!terms.length) status = loadError ? '기본 순화어 목록을 불러오지 못했습니다. 아래에서 내 목록을 추가하세요' : ready ? '켜진 순화어 목록이 없습니다. 아래 목록에서 켜거나 추가하세요' : '순화어 목록을 불러오는 중입니다'
+  else if (!terms.length) status = loadError ? '순화어 목록을 불러오지 못했습니다. 아래 순화어 목록 관리에서 단어를 추가하세요' : ready ? '켜진 순화어 목록이 없습니다. 아래 순화어 목록 관리에서 켜 주세요' : '순화어 목록을 불러오는 중입니다'
   else if (checked) status = hits.length ? <>순화 대상 <strong>{hits.length}건</strong> ({kinds}개 표현)</> : '순화 대상 표현이 없습니다'
   else if (urlOnly) status = URL_NOTICE
   else if (text) status = '글을 고친 뒤 검사하세요'
@@ -112,7 +113,8 @@ export default function App() {
             {checked && <button onClick={edit}>글 고치기</button>}
             <button onClick={doUndo} disabled={!undo.length}>되돌리기</button>
             {checked && <button onClick={copy}>결과 복사</button>}
-            <button onClick={reset}>초기화</button>
+            {!checked && !text && cfg.sampleText && <button onClick={() => { setText(cfg.sampleText); setNotice('') }}>예시 넣기</button>}
+            {(checked || text) && <button onClick={reset}>초기화</button>}
             {!checked && <button className="pri" onClick={check}>검사하기</button>}
           </div>
           {checked

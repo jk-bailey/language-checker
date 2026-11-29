@@ -52,7 +52,7 @@ it('내 목록에 추가한 말이 기본 목록보다 우선하고, 기본 목�
   expect(marks(container)).toContain('회의실')
   expect(JSON.parse(localStorage.getItem('sunhwa-my-list')!)[0].target).toBe('회의실')
 
-  fireEvent.click(screen.getByLabelText(/기본 목록/))
+  fireEvent.click(screen.getByLabelText(/공공기관 순화어/))
   expect(marks(container)).toEqual(['회의실'])
 })
 
@@ -61,7 +61,7 @@ it('붙여 넣은 엑셀 표를 내 목록으로 불러온다', async () => {
   await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
   fireEvent.change(screen.getByLabelText('목록 붙여넣기'), { target: { value: '대상어\t순화어\n관계자\t담당자\n전문가\t아는 이' } })
   fireEvent.click(screen.getByRole('button', { name: '붙여 넣은 내용 추가' }))
-  expect(screen.getByText(/2개를 읽었습니다/)).toBeTruthy()
+  expect(screen.getByText(/2개를 읽어/)).toBeTruthy()
   expect(marks(container)).toEqual(expect.arrayContaining(['관계자', '전문가']))
 })
 
@@ -80,4 +80,15 @@ it('링크만 붙여 넣으면 본문을 붙여 넣으라고 안내한다', asyn
   fireEvent.click(screen.getByRole('button', { name: '검사하기' }))
   expect(container.querySelector('.st')!.textContent).toMatch(/본문을 복사해 붙여 넣어/)
   expect(container.querySelector('textarea')).toBeTruthy()
+})
+
+it('두 번째 방문부터는 빈 입력칸과 예시 넣기 버튼을 보여 준다', async () => {
+  localStorage.setItem('sunhwa-visited', 'true')
+  const { container } = render(<App />)
+  const btn = await screen.findByRole('button', { name: '예시 넣기' })
+  expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('')
+  fireEvent.click(btn)
+  expect((container.querySelector('textarea') as HTMLTextAreaElement).value).toContain('로드맵')
+  fireEvent.click(screen.getByRole('button', { name: '검사하기' }))
+  expect(container.querySelectorAll('mark').length).toBeGreaterThan(10)
 })

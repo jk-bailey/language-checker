@@ -30,7 +30,7 @@ textarea:focus{outline:none}
 mark{background:var(--redbg);color:inherit;border-bottom:2px solid var(--red);padding:0 1px;border-radius:2px;cursor:pointer}
 mark:hover,mark.on{background:var(--redbg2)}
 mark.on{outline:2px solid var(--red);outline-offset:1px}
-aside{display:grid;gap:16px;position:sticky;top:16px}
+aside{display:grid;gap:16px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
 .card h2{margin:0 0 10px;font-size:17px;font-weight:600}
 .empty{color:var(--mute);font-size:15px;margin:0}
@@ -49,25 +49,33 @@ ul.list button{width:100%;display:flex;justify-content:space-between;gap:12px;al
 ul.list button:hover{background:var(--bg)}
 .l1{font-weight:500}.l2{color:var(--mute);font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n{font-variant-numeric:tabular-nums;color:var(--red);font-weight:600;white-space:nowrap}
-.data{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px clamp(16px,3vw,28px)}
-.data h2{margin:0 0 8px;font-size:20px;font-weight:600}
-.data h3{margin:0 0 8px;font-size:16px;font-weight:600}
-.toggles{display:flex;flex-wrap:wrap;gap:4px 24px}
+.data{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 clamp(16px,3vw,28px)}
+.data>summary{cursor:pointer;min-height:60px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:10px 0;list-style:none}
+.data>summary::-webkit-details-marker{display:none}
+.data>summary::before{content:"▸";color:var(--mute);transition:transform .15s}
+.data[open]>summary::before{transform:rotate(90deg)}
+.sum-t{font-weight:600;font-size:17px}.sum-s{color:var(--mute);font-size:15px}
+.data[open]{padding-bottom:20px}
+.lead{margin:0 0 12px;font-size:15px;max-width:70ch}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:8px}
 .toggles .n{margin-inline-start:4px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;margin:16px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
-.add{display:grid;gap:10px;align-content:start}
-.add label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.add input{flex:1 1 180px}
+.arrow{color:var(--mute)}
 input:not([type]),input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-.bulk textarea{min-height:140px;border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.6;padding:12px;font-family:ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
+button.link{border:0;background:none;color:var(--mute);text-decoration:underline;padding:0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .msg{font-size:15px;color:var(--ok);margin:8px 0}
 .msg.err{color:var(--red)}
-.mine{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
-.mine .scroll{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:start;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{position:sticky;top:0;background:var(--paper);font-weight:500;color:var(--mute)}
-button.del{min-height:36px;padding:0 10px;font-size:14px}
+.mine{margin-top:12px}
+.mine h3{margin:0 0 8px;font-size:15px;font-weight:600}
+.chipsList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-height:200px;overflow:auto}
+.chipsList li{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:0 4px 0 12px;font-size:14px}
+button.x{min-height:32px;width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px}
+button.x:hover{color:var(--red)}
+.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.more>summary{cursor:pointer;color:var(--mute);font-size:15px;min-height:36px;display:flex;align-items:center}
+.more textarea{min-height:110px;border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.6;padding:12px;font-family:ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
 button.danger{border-color:var(--red);color:var(--red)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
