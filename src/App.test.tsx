@@ -16,7 +16,6 @@ beforeEach(() => {
   }))
   window.matchMedia = (() => ({ matches: true })) as never
   Element.prototype.scrollIntoView = () => {}
-  localStorage.clear()
 })
 afterEach(cleanup)
 
@@ -42,34 +41,16 @@ it('초기화하면 빈 입력칸으로 돌아간다', async () => {
   expect(screen.getByRole('button', { name: '검사하기' })).toBeTruthy()
 })
 
-it('내 목록에 추가한 말이 기본 목록보다 우선하고, 기본 목록을 끌 수 있다', async () => {
-  const { container } = render(<App />)
-  await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
-  const form = container.querySelector('form.add')!
-  fireEvent.change(form.querySelector('[name=target]')!, { target: { value: '회의실' } })
-  fireEvent.change(form.querySelector('[name=replacement]')!, { target: { value: '모임방' } })
-  fireEvent.submit(form)
-  expect(marks(container)).toContain('회의실')
-  expect(JSON.parse(localStorage.getItem('sunhwa-my-list')!)[0].target).toBe('회의실')
 
-  fireEvent.click(screen.getByLabelText(/기본 목록/))
-  expect(marks(container)).toEqual(['회의실'])
-})
-
-it('붙여 넣은 엑셀 표를 내 목록으로 불러온다', async () => {
-  const { container } = render(<App />)
-  await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
-  fireEvent.change(screen.getByLabelText('목록 붙여넣기'), { target: { value: '대상어\t순화어\n관계자\t담당자\n전문가\t아는 이' } })
-  fireEvent.click(screen.getByRole('button', { name: '붙여 넣은 내용 추가' }))
-  expect(screen.getByText(/2개를 읽었습니다/)).toBeTruthy()
-  expect(marks(container)).toEqual(expect.arrayContaining(['관계자', '전문가']))
-})
 
 it('설정 파일이 없어도 기본값과 기본 목록으로 동작한다', async () => {
   delete files['config.json']
   const { container } = render(<App />)
   expect(container.querySelector('textarea')).toBeTruthy()
-  await waitFor(() => expect(screen.getByText(`${csv.trim().split('\n').length - 1}개`)).toBeTruthy())
+  await waitFor(() => expect(container.querySelector('.st')!.textContent).toBe('글을 붙여 넣으세요'))
+  fireEvent.change(container.querySelector('textarea')!, { target: { value: '로드맵을 발표했다' } })
+  fireEvent.click(screen.getByRole('button', { name: '검사하기' }))
+  expect(container.querySelector('mark')!.textContent).toBe('로드맵')
 })
 
 it('링크만 붙여 넣으면 본문을 붙여 넣으라고 안내한다', async () => {

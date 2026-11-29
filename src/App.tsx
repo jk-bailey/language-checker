@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DetailPanel } from './components/DetailPanel'
 import { HighlightedText } from './components/HighlightedText'
-import { ListPanel } from './components/ListPanel'
 import { TermList } from './components/TermList'
 import { DEFAULT_CONFIG, mergeConfig, splitAccent, type SiteConfig } from './lib/config'
-import { mergeLists } from './lib/lists'
 import { buildMatcher, findAll, normalize } from './lib/matcher'
 import { parseTable } from './lib/parseTable'
 import { replaceRanges } from './lib/particle'
 import { looksLikeUrlOnly, URL_NOTICE } from './lib/url'
-import { loadMyList, loadPrefs, saveMyList, savePrefs, type Prefs } from './lib/storage'
 import type { Term } from './lib/types'
 
 const BASE = import.meta.env.BASE_URL
@@ -19,8 +16,6 @@ export default function App() {
   const [defaultTerms, setDefaultTerms] = useState<Term[]>([])
   const [loadError, setLoadError] = useState(false)
   const [ready, setReady] = useState(false)
-  const [mine, setMine] = useState<Term[]>(loadMyList)
-  const [prefs, setPrefs] = useState<Prefs>(loadPrefs)
   const [text, setText] = useState('')
   const [checked, setChecked] = useState(false)
   const [selected, setSelected] = useState(-1)
@@ -45,7 +40,7 @@ export default function App() {
         try {
           const r = await fetch(`${BASE}${c.defaultList.file}`)
           if (!r.ok) throw new Error(String(r.status))
-          const t = parseTable(await r.text()).map((x) => ({ ...x, list: name }))
+          const t = parseTable(await r.text())
           if (alive) setDefaultTerms(t)
         } catch { if (alive) setLoadError(true) }
         if (alive) setReady(true)
@@ -54,12 +49,7 @@ export default function App() {
   }, [])
 
   const cfg = config ?? DEFAULT_CONFIG
-  const updateMine = (t: Term[]) => { setMine(t); saveMyList(t); setSelected(-1) }
-  const updatePrefs = (p: Prefs) => { setPrefs(p); savePrefs(p); setSelected(-1) }
-  const terms = useMemo(() => mergeLists(
-    prefs.useDefault ? defaultTerms : [],
-    prefs.useMine ? mine.map((t) => ({ ...t, list: '내 목록' })) : [],
-  ), [defaultTerms, mine, prefs])
+  const terms = defaultTerms
   const matcher = useMemo(() => buildMatcher(terms), [terms])
   const hits = useMemo(() => (checked ? findAll(text, matcher) : []), [checked, text, matcher])
   const hit = hits[selected] ?? null
@@ -94,7 +84,7 @@ export default function App() {
 
   let status: JSX.Element | string = '글을 붙여 넣으세요'
   if (notice) status = notice
-  else if (!terms.length) status = loadError ? '기본 순화어 목록을 불러오지 못했습니다. 아래에서 내 목록을 추가하세요' : ready ? '켜진 순화어 목록이 없습니다. 아래 목록에서 켜거나 추가하세요' : '순화어 목록을 불러오는 중입니다'
+  else if (!terms.length) status = loadError || ready ? '순화어 목록을 불러오지 못했습니다' : '순화어 목록을 불러오는 중입니다'
   else if (checked) status = hits.length ? <>순화 대상 <strong>{hits.length}건</strong> ({kinds}개 표현)</> : '순화 대상 표현이 없습니다'
   else if (urlOnly) status = URL_NOTICE
   else if (text) status = '글을 고친 뒤 검사하세요'
@@ -125,8 +115,7 @@ export default function App() {
           <DetailPanel key={selected} hit={hit} text={text} sameCount={sameCount} onReplace={replace} />
           <TermList hits={checked ? hits : null} onPick={(i) => pick(i, true)} />
         </aside>
-        <ListPanel defaultName={cfg.defaultList && !loadError ? cfg.defaultList.name : null} defaultTerms={defaultTerms}
-          defaultNote={cfg.defaultList?.note ?? ''} mine={mine} prefs={prefs} onPrefs={updatePrefs} onMine={updateMine} />
+        {cfg.defaultList?.note && <p className="note">{cfg.defaultList.note}</p>}
       </main>
       <footer>© 2026 JK · MIT License</footer>
     </>
