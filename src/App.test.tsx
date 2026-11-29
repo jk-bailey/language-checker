@@ -69,5 +69,5 @@ it('설정 파일이 없어도 기본값과 기본 목록으로 동작한다', a
   delete files['config.json']
   const { container } = render(<App />)
   expect(container.querySelector('textarea')).toBeTruthy()
-  await waitFor(() => expect(screen.getByText('49개')).toBeTruthy())
+  await waitFor(() => expect(screen.getByText(`${csv.trim().split('\n').length - 1}개`)).toBeTruthy())
 })

@@ -10,8 +10,8 @@ const found = (t: string) => findAll(t, m).map((h) => t.slice(h.start, h.end))
 
 describe('목록 읽기', () => {
   it('CSV 기본 목록을 읽는다', () => {
-    expect(terms.length).toBeGreaterThan(40)
-    expect(terms[0]).toMatchObject({ target: '로드맵', replacement: '이행안, 단계별 계획' })
+    expect(terms.length).toBeGreaterThan(80)
+    expect(terms[0]).toMatchObject({ target: '로드맵', replacement: '이행안, 단계별 이행안' })
   })
   it('엑셀에서 복사한 탭 구분 자료를 머리글 순서와 관계없이 읽는다', () => {
     const r = parseTable('순화어\t대상어\t유형\n지침\t가이드라인\t외래어')
