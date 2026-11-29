@@ -69,7 +69,7 @@ it('출처 스위치를 끄면 그 출처의 단어는 검사하지 않는다', 
   await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
   const marks = () => [...container.querySelectorAll('mark')].map((m) => m.textContent)
   expect(marks()).toContain('인프라')
-  const sw = screen.getByRole('switch', { name: /행정안전부/ })
+  const sw = screen.getByRole('switch', { name: /행안부/ })
   fireEvent.click(sw)
   expect(marks()).not.toContain('인프라')
   expect(marks()).toContain('로드맵')

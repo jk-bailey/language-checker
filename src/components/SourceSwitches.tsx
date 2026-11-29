@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { download, MY_LIST, TEMPLATE_CSV } from '../lib/myList'
 import { readListFile } from '../lib/readFile'
-import { countBySource } from '../lib/sources'
+import { listSources, shortLabel } from '../lib/sources'
 import type { Term } from '../lib/types'
 
 interface Props {
@@ -16,7 +16,11 @@ interface Props {
 export function SourceSwitches({ terms, mine, off, onToggle, onMine }: Props) {
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const groups: [string, number][] = [...countBySource(terms), ...(mine.length ? [[MY_LIST, mine.length] as [string, number]] : [])]
+  // [켜고 끄는 키, 짧은 이름, 아래 회색 설명]
+  const groups: [string, string, string][] = [
+    ...listSources(terms).map((g) => [g, shortLabel(g), g] as [string, string, string]),
+    ...(mine.length ? [[MY_LIST, MY_LIST, `내가 올린 파일 · ${mine.length}개`] as [string, string, string]] : []),
+  ]
 
   const onFile = async (f: File | undefined) => {
     if (!f) return
@@ -38,11 +42,11 @@ export function SourceSwitches({ terms, mine, off, onToggle, onMine }: Props) {
     <section className="sources" aria-label="검사에 쓰는 출처">
       <h2>검사에 쓰는 출처</h2>
       <div className="switches">
-        {groups.map(([g, n]) => (
+        {groups.map(([g, label, detail]) => (
           <label key={g} className="switch">
             <input type="checkbox" role="switch" checked={!off.has(g)} onChange={() => onToggle(g)} />
             <span className="track" aria-hidden="true" />
-            <span>{g} <span className="n">{n}개</span></span>
+            <span className="sw-t"><span>{label}</span><small>{detail}</small></span>
           </label>
         ))}
       </div>
