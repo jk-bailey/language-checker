@@ -11,4 +11,22 @@ export function loadMyList(): Term[] {
   } catch { return [] }
 }
 export function saveMyList(t: Term[]) { try { localStorage.setItem(KEY, JSON.stringify(t)) } catch { /* 무시 */ } }
-export const makeTerm = (target: string, replacement: string): Term => ({ target, replacement, kind: '', source: MY_LIST, note: '' })
+
+const cell = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s)
+
+/** 엑셀에서 바로 열리는 양식 CSV(UTF-8 BOM 포함) */
+export const TEMPLATE_CSV = '\uFEFF' + [
+  ['대상어', '순화어', '설명'],
+  ['로드맵', '이행안, 단계별 이행안', '순화어가 여러 개면 쉼표로 구분합니다.'],
+  ['가이드라인', '지침, 방침', ''],
+].map((r) => r.map(cell).join(',')).join('\n') + '\n'
+
+/** 브라우저에서 파일로 내려받기 */
+export function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

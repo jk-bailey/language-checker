@@ -77,19 +77,18 @@ it('출처 스위치를 끄면 그 출처의 단어는 검사하지 않는다', 
   expect(marks()).toContain('인프라')
 })
 
-it('내 목록에 단어를 추가하면 함께 검사하고, 스위치로 끌 수 있다', async () => {
+it('내 목록 파일을 올리면 함께 검사하고, 스위치로 끌 수 있다', async () => {
   const { container } = render(<App />)
   await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
   const marks = () => [...container.querySelectorAll('mark')].map((m) => m.textContent)
-  const form = container.querySelector('form.add')!
-  fireEvent.change(form.querySelector('[name=target]')!, { target: { value: '대회의실' } })
-  fireEvent.change(form.querySelector('[name=replacement]')!, { target: { value: '큰 회의실' } })
-  fireEvent.submit(form)
-  expect(marks()).toContain('대회의실')
-  expect(JSON.parse(localStorage.getItem('sunhwa-my-list')!)[0].target).toBe('대회의실')
+  expect(screen.queryByRole('switch', { name: /내 목록/ })).toBeNull()
+  // jsdom의 File에는 arrayBuffer가 없어 FileReader로 채운다
+  if (!Blob.prototype.arrayBuffer) Blob.prototype.arrayBuffer = function (this: Blob) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result as ArrayBuffer); r.readAsArrayBuffer(this) }) }
+  const file = new File(['대상어,순화어\n대회의실,큰 회의실\n벤치마킹,본따르기\n'], '우리기관.csv', { type: 'text/csv' })
+  fireEvent.change(screen.getByLabelText('내 목록 파일'), { target: { files: [file] } })
+  await waitFor(() => expect(marks()).toContain('대회의실'))
+  expect(screen.getByText(/2개를 불러왔습니다/)).toBeTruthy()
+  expect(JSON.parse(localStorage.getItem('sunhwa-my-list')!).length).toBe(2)
   fireEvent.click(screen.getByRole('switch', { name: /내 목록/ }))
-  expect(marks()).not.toContain('대회의실')
-  fireEvent.click(screen.getByRole('switch', { name: /내 목록/ }))
-  fireEvent.click(screen.getByRole('button', { name: '대회의실 빼기' }))
   expect(marks()).not.toContain('대회의실')
 })

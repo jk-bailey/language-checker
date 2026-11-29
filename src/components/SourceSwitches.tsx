@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { normalize } from '../lib/matcher'
-import { makeTerm, MY_LIST } from '../lib/myList'
+import { useRef, useState } from 'react'
+import { download, MY_LIST, TEMPLATE_CSV } from '../lib/myList'
+import { readListFile } from '../lib/readFile'
 import { countBySource } from '../lib/sources'
 import type { Term } from '../lib/types'
 
@@ -12,21 +12,26 @@ interface Props {
   onMine: (t: Term[]) => void
 }
 
-/** 출처별 켜고 끄기와 내 목록. 켜진 것의 단어로만 검사한다. */
+/** 출처별 켜고 끄기와 내 목록 파일 올리기. 켜진 것의 단어로만 검사한다. */
 export function SourceSwitches({ terms, mine, off, onToggle, onMine }: Props) {
-  const [err, setErr] = useState('')
-  const groups: [string, number][] = [...countBySource(terms), [MY_LIST, mine.length]]
+  const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const groups: [string, number][] = [...countBySource(terms), ...(mine.length ? [[MY_LIST, mine.length] as [string, number]] : [])]
 
-  const onAdd = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const target = String(f.get('target') ?? '').trim()
-    const replacement = String(f.get('replacement') ?? '').trim()
-    if (!target || !replacement) return setErr('찾을 단어와 바꿀 말을 모두 적어 주세요.')
-    setErr('')
-    onMine([...mine.filter((t) => normalize(t.target) !== normalize(target)), makeTerm(target, replacement)])
-    if (off.has(MY_LIST)) onToggle(MY_LIST)
-    e.currentTarget.reset()
+  const onFile = async (f: File | undefined) => {
+    if (!f) return
+    try {
+      const list = (await readListFile(f)).terms.map((t) => ({ ...t, source: t.source || MY_LIST }))
+      if (!list.length) setMsg({ text: `${f.name}에서 단어를 찾지 못했습니다. 첫 줄에 대상어, 순화어 머리글이 있는지 확인하세요.`, err: true })
+      else {
+        onMine(list)
+        if (off.has(MY_LIST)) onToggle(MY_LIST)
+        setMsg({ text: `${f.name}에서 ${list.length}개를 불러왔습니다.` })
+      }
+    } catch {
+      setMsg({ text: `${f.name} 파일을 읽지 못했습니다. 엑셀(XLSX)이나 CSV 파일인지 확인하세요.`, err: true })
+    }
+    if (fileRef.current) fileRef.current.value = ''
   }
 
   return (
@@ -42,24 +47,12 @@ export function SourceSwitches({ terms, mine, off, onToggle, onMine }: Props) {
         ))}
       </div>
 
-      <form className="add" onSubmit={onAdd} aria-label="내 목록에 단어 추가">
-        <input name="target" placeholder="찾을 단어" aria-label="찾을 단어" autoComplete="off" />
-        <span className="arrow" aria-hidden="true">→</span>
-        <input name="replacement" placeholder="바꿀 말" aria-label="바꿀 말" autoComplete="off" />
-        <button className="pri">내 목록에 추가</button>
-      </form>
-      {err && <p className="msg err" aria-live="polite">{err}</p>}
-
-      {mine.length > 0 && (
-        <ul className="chipsList" aria-label="내 목록">
-          {mine.map((t) => (
-            <li key={t.target}>
-              <span>{t.target} → {t.replacement}</span>
-              <button className="x" aria-label={`${t.target} 빼기`} title="빼기" onClick={() => onMine(mine.filter((x) => x !== t))}>×</button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="upload">
+        <button type="button" onClick={() => fileRef.current?.click()}>{mine.length ? '내 목록 파일 다시 올리기' : '내 목록 파일 올리기 (엑셀·CSV)'}</button>
+        <input ref={fileRef} type="file" accept=".xlsx,.csv,.tsv,.txt" hidden aria-label="내 목록 파일" onChange={(e) => onFile(e.target.files?.[0])} />
+        <button type="button" className="link" onClick={() => download('순화어-목록-양식.csv', TEMPLATE_CSV)}>양식 받기</button>
+      </div>
+      {msg && <p className={msg.err ? 'msg err' : 'msg'} aria-live="polite">{msg.text}</p>}
     </section>
   )
 }
