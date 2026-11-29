@@ -62,3 +62,16 @@ it('링크만 붙여 넣으면 본문을 붙여 넣으라고 안내한다', asyn
   expect(container.querySelector('.st')!.textContent).toMatch(/본문을 복사해 붙여 넣어/)
   expect(container.querySelector('textarea')).toBeTruthy()
 })
+
+it('출처 스위치를 끄면 그 출처의 단어는 검사하지 않는다', async () => {
+  const { container } = render(<App />)
+  await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
+  const marks = () => [...container.querySelectorAll('mark')].map((m) => m.textContent)
+  expect(marks()).toContain('인프라')
+  const sw = screen.getByRole('switch', { name: /행정안전부/ })
+  fireEvent.click(sw)
+  expect(marks()).not.toContain('인프라')
+  expect(marks()).toContain('로드맵')
+  fireEvent.click(sw)
+  expect(marks()).toContain('인프라')
+})
