@@ -17,8 +17,8 @@ export function toCsv(terms: Term[]): string {
 }
 
 export const TEMPLATE_TERMS: Term[] = [
-  { target: '로드맵', replacement: '이행안, 단계별 계획', kind: '외래어', source: '국립국어원', note: '여러 순화어는 쉼표로 구분합니다.' },
-  { target: '가이드라인', replacement: '지침', kind: '외래어', source: '국립국어원', note: '' },
+  { target: '로드맵', replacement: '이행안, 단계별 이행안', kind: '외래어', source: '문화체육관광부 전문용어 표준화 고시', note: '여러 순화어는 쉼표로 구분합니다.' },
+  { target: '가이드라인', replacement: '지침, 방침', kind: '외래어', source: '문화체육관광부 전문용어 표준화 고시', note: '' },
 ]
 
 /** 브라우저에서 파일로 내려받기 */
