@@ -72,3 +72,9 @@ button.link{border:0;background:none;color:var(--mute);text-decoration:underline
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static}textarea,.doc{min-height:360px}}
 @media(max-width:600px){textarea,.doc{font-size:16px}.det .word{font-size:24px}}
 footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mute)}
+.faq{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 32px}
+.faq h2{margin:0 0 8px;font-size:18px;font-weight:600}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:16px;font-weight:500}
+.faq p{margin:0 0 14px;max-width:70ch;font-size:15px;color:var(--ink)}

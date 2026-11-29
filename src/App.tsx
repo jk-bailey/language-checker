@@ -130,7 +130,6 @@ export default function App() {
         <SourceSwitches terms={defaultTerms} mine={mine} off={off} onToggle={toggleSource} onMine={updateMine} />
         {cfg.defaultList?.note && <p className="note">{cfg.defaultList.note}</p>}
       </main>
-      <footer>© 2026 JK · MIT License</footer>
     </>
   )
 }

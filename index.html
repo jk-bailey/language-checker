@@ -3,12 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>순화어 점검기</title>
+<title>순화어 점검기 | 보도자료·공문서의 외래어를 쉬운 우리말로</title>
+<meta name="description" content="보도자료나 공문서를 붙여 넣으면 로드맵, 인프라, 거버넌스 같은 순화 대상어에 밑줄을 긋고 권장 순화어(이행안, 기반 시설, 민관 협력)를 알려 주는 무료 공공언어 점검 도구입니다. 정부·국립국어원 공개 자료 기준, 글은 서버로 전송되지 않습니다.">
+<meta name="keywords" content="순화어, 순화어 점검, 공공언어, 다듬은 말, 외래어 순화, 보도자료 점검, 공문서 작성, 쉬운 우리말, 행정용어 순화">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#c8102e">
+<!--SITE_URL_TAGS-->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="순화어 점검기">
+<meta property="og:title" content="순화어 점검기 | 보도자료·공문서의 외래어를 쉬운 우리말로">
+<meta property="og:description" content="글을 붙여 넣으면 순화 대상어에 밑줄을 긋고 권장 순화어를 알려 줍니다. 무료, 설치·로그인 없음.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="순화어 점검기: 로드맵 → 이행안, 인프라 → 기반 시설">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "순화어 점검기",
+  "description": "보도자료·공문서 속 외국어·외래어·어려운 한자어를 찾아 권장 순화어를 알려 주는 공공언어 점검 도구",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "웹 브라우저",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "순화어란 무엇인가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "외국어·외래어나 어려운 한자어, 일본어투 표현을 누구나 알기 쉬운 우리말로 다듬은 말입니다. 예를 들어 로드맵은 이행안, 인프라는 기반 시설, 거버넌스는 민관 협력으로 바꿔 쓸 수 있습니다." } },
+    { "@type": "Question", "name": "순화어 점검기는 어떻게 쓰나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "보도자료나 공문서 본문을 붙여 넣고 검사하기를 누르면 순화 대상어에 밑줄이 그어집니다. 밑줄을 누르면 권장 순화어와 출처가 나오고, 권장어를 누르면 그 자리가 바뀌며 뒤에 붙은 조사(을/를, 이/가 등)도 함께 맞춰집니다." } },
+    { "@type": "Question", "name": "어떤 자료를 기준으로 점검하나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "국립국어원 「한눈에 알아보는 공공언어 바로 쓰기」(2022), 행정안전부 탈권위·국민소통 용어 순화(2016), 문화체육관광부 전문용어 표준화 고시 제2013-9호(2013), 법제처 알기 쉬운 법령용어 정비 등 공개 자료에 실린 83개 표현을 기준으로 합니다. 자료별로 켜고 끌 수 있습니다." } },
+    { "@type": "Question", "name": "입력한 글은 어디에 저장되나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "어디에도 보내거나 저장하지 않습니다. 점검은 사용하는 브라우저 안에서만 이루어집니다." } },
+    { "@type": "Question", "name": "우리 기관의 순화어 목록으로 점검할 수 있나요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "네. 대상어, 순화어, 설명 열이 있는 엑셀(XLSX)이나 CSV 파일을 '내 목록 파일 올리기'로 올리면 함께 점검합니다. 올린 목록은 그 브라우저에만 저장됩니다." } },
+    { "@type": "Question", "name": "무료인가요?",
+      "acceptedAnswer": { "@type": "Answer", "text": "무료이며 회원가입이나 설치 없이 쓸 수 있습니다." } }
+  ]
+}
+</script>
 </head>
 <body>
 <div id="root"></div>
+<noscript><p style="padding:24px">순화어 점검기는 자바스크립트를 켜야 쓸 수 있습니다.</p></noscript>
+
+<section class="faq" aria-labelledby="faqH">
+  <h2 id="faqH">자주 묻는 질문</h2>
+  <details><summary>순화어란 무엇인가요?</summary>
+    <p>외국어·외래어나 어려운 한자어, 일본어투 표현을 누구나 알기 쉬운 우리말로 다듬은 말입니다. 예를 들어 <b>로드맵</b>은 이행안, <b>인프라</b>는 기반 시설, <b>거버넌스</b>는 민관 협력으로 바꿔 쓸 수 있습니다.</p></details>
+  <details><summary>순화어 점검기는 어떻게 쓰나요?</summary>
+    <p>보도자료나 공문서 본문을 붙여 넣고 <b>검사하기</b>를 누르면 순화 대상어에 밑줄이 그어집니다. 밑줄을 누르면 권장 순화어와 출처가 나오고, 권장어를 누르면 그 자리가 바뀌며 뒤에 붙은 조사(을/를, 이/가 등)도 함께 맞춰집니다.</p></details>
+  <details><summary>어떤 자료를 기준으로 점검하나요?</summary>
+    <p>국립국어원 「한눈에 알아보는 공공언어 바로 쓰기」(2022), 행정안전부 탈권위·국민소통 용어 순화(2016), 문화체육관광부 전문용어 표준화 고시 제2013-9호(2013), 법제처 알기 쉬운 법령용어 정비 등 공개 자료에 실린 83개 표현을 기준으로 합니다. 자료별로 켜고 끌 수 있습니다.</p></details>
+  <details><summary>입력한 글은 어디에 저장되나요?</summary>
+    <p>어디에도 보내거나 저장하지 않습니다. 점검은 사용하는 브라우저 안에서만 이루어집니다.</p></details>
+  <details><summary>우리 기관의 순화어 목록으로 점검할 수 있나요?</summary>
+    <p>네. 대상어, 순화어, 설명 열이 있는 엑셀(XLSX)이나 CSV 파일을 <b>내 목록 파일 올리기</b>로 올리면 함께 점검합니다. 올린 목록은 그 브라우저에만 저장됩니다.</p></details>
+  <details><summary>무료인가요?</summary>
+    <p>무료이며 회원가입이나 설치 없이 쓸 수 있습니다.</p></details>
+</section>
+<footer>© 2026 JK · MIT License</footer>
 <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
