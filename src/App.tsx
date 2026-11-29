@@ -4,6 +4,7 @@ import { HighlightedText } from './components/HighlightedText'
 import { SourceSwitches } from './components/SourceSwitches'
 import { TermList } from './components/TermList'
 import { sourceGroup } from './lib/sources'
+import { loadMyList, MY_LIST, saveMyList } from './lib/myList'
 import { DEFAULT_CONFIG, mergeConfig, splitAccent, type SiteConfig } from './lib/config'
 import { buildMatcher, findAll, normalize } from './lib/matcher'
 import { parseTable } from './lib/parseTable'
@@ -53,7 +54,13 @@ export default function App() {
   const cfg = config ?? DEFAULT_CONFIG
   const [off, setOff] = useState<Set<string>>(new Set())
   const toggleSource = (g: string) => { setOff((o) => { const n = new Set(o); n.has(g) ? n.delete(g) : n.add(g); return n }); setSelected(-1) }
-  const terms = useMemo(() => defaultTerms.filter((t) => !off.has(sourceGroup(t.source))), [defaultTerms, off])
+  const [mine, setMine] = useState<Term[]>(loadMyList)
+  const updateMine = (t: Term[]) => { setMine(t); saveMyList(t); setSelected(-1) }
+  const terms = useMemo(() => {
+    // 같은 단어가 있으면 내 목록이 우선한다 (buildMatcher는 먼저 나온 것을 쓴다)
+    const own = off.has(MY_LIST) ? [] : mine
+    return [...own, ...defaultTerms.filter((t) => !off.has(sourceGroup(t.source)))]
+  }, [defaultTerms, mine, off])
   const matcher = useMemo(() => buildMatcher(terms), [terms])
   const hits = useMemo(() => (checked ? findAll(text, matcher) : []), [checked, text, matcher])
   const hit = hits[selected] ?? null
@@ -88,7 +95,7 @@ export default function App() {
 
   let status: JSX.Element | string = '글을 붙여 넣으세요'
   if (notice) status = notice
-  else if (!terms.length && defaultTerms.length) status = '켜진 출처가 없습니다. 아래에서 출처를 켜 주세요'
+  else if (!terms.length && (defaultTerms.length || mine.length)) status = '켜진 출처가 없습니다. 아래에서 출처를 켜 주세요'
   else if (!terms.length) status = loadError || ready ? '순화어 목록을 불러오지 못했습니다' : '순화어 목록을 불러오는 중입니다'
   else if (checked) status = hits.length ? <>순화 대상 <strong>{hits.length}건</strong> ({kinds}개 표현)</> : '순화 대상 표현이 없습니다'
   else if (urlOnly) status = URL_NOTICE
@@ -120,7 +127,7 @@ export default function App() {
           <DetailPanel key={selected} hit={hit} text={text} sameCount={sameCount} onReplace={replace} />
           <TermList hits={checked ? hits : null} onPick={(i) => pick(i, true)} />
         </aside>
-        <SourceSwitches terms={defaultTerms} off={off} onToggle={toggleSource} />
+        <SourceSwitches terms={defaultTerms} mine={mine} off={off} onToggle={toggleSource} onMine={updateMine} />
         {cfg.defaultList?.note && <p className="note">{cfg.defaultList.note}</p>}
       </main>
       <footer>© 2026 JK · MIT License</footer>

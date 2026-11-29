@@ -9,6 +9,7 @@ const config = readFileSync('public/config.json', 'utf8')
 let files: Record<string, string>
 
 beforeEach(() => {
+  localStorage.clear()
   files = { 'config.json': config, 'sunhwa.csv': csv }
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const name = url.split('/').pop()!
@@ -74,4 +75,21 @@ it('출처 스위치를 끄면 그 출처의 단어는 검사하지 않는다', 
   expect(marks()).toContain('로드맵')
   fireEvent.click(sw)
   expect(marks()).toContain('인프라')
+})
+
+it('내 목록에 단어를 추가하면 함께 검사하고, 스위치로 끌 수 있다', async () => {
+  const { container } = render(<App />)
+  await waitFor(() => expect(container.querySelector('mark')).toBeTruthy())
+  const marks = () => [...container.querySelectorAll('mark')].map((m) => m.textContent)
+  const form = container.querySelector('form.add')!
+  fireEvent.change(form.querySelector('[name=target]')!, { target: { value: '대회의실' } })
+  fireEvent.change(form.querySelector('[name=replacement]')!, { target: { value: '큰 회의실' } })
+  fireEvent.submit(form)
+  expect(marks()).toContain('대회의실')
+  expect(JSON.parse(localStorage.getItem('sunhwa-my-list')!)[0].target).toBe('대회의실')
+  fireEvent.click(screen.getByRole('switch', { name: /내 목록/ }))
+  expect(marks()).not.toContain('대회의실')
+  fireEvent.click(screen.getByRole('switch', { name: /내 목록/ }))
+  fireEvent.click(screen.getByRole('button', { name: '대회의실 빼기' }))
+  expect(marks()).not.toContain('대회의실')
 })
